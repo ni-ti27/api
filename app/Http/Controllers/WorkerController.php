@@ -7,9 +7,72 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Tymon\JWTAuth\Facades\JWTAuth;
 use Illuminate\Support\Facades\Validator;
+use App\Services\SmsService;
+use App\Traits\HandlesOtp;
 
 class WorkerController extends Controller
 {
+    use HandlesOtp;
+
+    public function sendOtp(Request $request, SmsService $smsService)
+    {
+        $request->validate([
+            'phone' => 'required|digits:10',
+        ]);
+
+        $worker = Worker::where('phone', $request->phone)->first();
+
+        if ($worker) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Phone number already registered',
+            ], 409);
+        }
+
+        $otp = $this->generateOtp();
+
+        $this->storeOtp($request->phone, 'otp:worker', $otp, 5);
+
+        $smsResult = $smsService->sendOtp($request->phone, $otp, 5);
+
+        if (!$smsResult['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'OTP generated but SMS failed',
+                'otp' => $otp, // remove in production
+                'sms_error' => $smsResult['message'],
+            ], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'OTP sent successfully',
+            'otp' => $otp, // remove in production
+            'expires_in' => 300,
+        ]);
+    }
+
+    public function verifyOtp(Request $request)
+    {
+        $request->validate([
+            'phone' => 'required|digits:10',
+            'otp' => 'required|digits:6',
+        ]);
+
+        if (!$this->otpMatches($request->phone, $request->otp, 'otp:worker')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired OTP',
+            ], 400);
+        }
+
+        $this->clearOtp($request->phone, 'otp:worker');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'OTP verified successfully',
+        ]);
+    }
     public function register(Request $request)
     {
         $validator = Validator::make($request->all(), [

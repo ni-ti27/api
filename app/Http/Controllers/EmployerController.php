@@ -10,9 +10,72 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use App\Models\{User,Employer,EmployerProfile};
+use App\Services\SmsService;
+use App\Traits\HandlesOtp;
 
 class EmployerController extends Controller
 {
+    use HandlesOtp;
+
+    public function sendOtp(Request $request, SmsService $smsService)
+    {
+        $request->validate([
+            'phone' => 'required|digits:10',
+        ]);
+
+        $employer = Employer::where('phone', $request->phone)->first();
+
+        if ($employer) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Phone number already registered',
+            ], 409);
+        }
+
+        $otp = $this->generateOtp();
+
+        $this->storeOtp($request->phone, 'otp:employer', $otp, 5);
+
+        $smsResult = $smsService->sendOtp($request->phone, $otp, 5);
+
+        if (!$smsResult['success']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'OTP generated but SMS failed',
+                'otp' => $otp, // remove in production
+                'sms_error' => $smsResult['message'],
+            ], 500);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'OTP sent successfully',
+            'otp' => $otp, // remove in production
+            'expires_in' => 300,
+        ]);
+    }
+
+    public function verifyOtp(Request $request)
+    {
+        $request->validate([
+            'phone' => 'required|digits:10',
+            'otp' => 'required|digits:6',
+        ]);
+
+        if (!$this->otpMatches($request->phone, $request->otp, 'otp:employer')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Invalid or expired OTP',
+            ], 400);
+        }
+
+        $this->clearOtp($request->phone, 'otp:employer');
+
+        return response()->json([
+            'success' => true,
+            'message' => 'OTP verified successfully',
+        ]);
+    }
 
     public function register(Request $request)
     {

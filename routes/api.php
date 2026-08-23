@@ -32,6 +32,11 @@ use App\Http\Controllers\EmployerJobpostController;
 use App\Http\Controllers\EmployerProfileController;
 
 
+Route::post('/worker/send-otp', [WorkerController::class, 'sendOtp']);
+Route::post('/worker/verify-otp', [WorkerController::class, 'verifyOtp']);
+
+Route::post('/employer/send-otp', [EmployerController::class, 'sendOtp']);
+Route::post('/employer/verify-otp', [EmployerController::class, 'verifyOtp']);
 
 Route::post('/worker/register', [WorkerController::class, 'register']);
 Route::post('/worker/login', [WorkerController::class, 'login'])->name('login');

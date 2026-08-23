@@ -1,0 +1,200 @@
+{
+  "info": {
+    "_postman_id": "d9b8f2e0-1111-4a3a-9c2f-abcdef123456",
+    "name": "LabourChowk API - Verified No Variables",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Worker - Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"1234567890\",\n  \"password\": \"yourpassword\"\n}"
+        },
+        "url": { "raw": "http://localhost/api/public/api/worker/login" }
+      }
+    },
+    {
+      "name": "Worker - Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"1234567890\",\n  \"password\": \"yourpassword\",\n  \"name\": \"Test Worker\"\n}"
+        },
+        "url": { "raw": "http://localhost/api/public/api/worker/register" }
+      }
+    },
+    {
+      "name": "Get All Skills (public)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "http://localhost/api/public/api/get-all-skill" }
+      }
+    },
+    {
+      "name": "Get States (public)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "http://localhost/api/public/api/states" }
+      }
+    },
+    {
+      "name": "Get Districts (public, POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"state_id\": 1\n}"
+        },
+        "url": { "raw": "http://localhost/api/public/api/districts" }
+      }
+    },
+    {
+      "name": "Get Worker (protected)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer <TOKEN>" }
+        ],
+        "url": { "raw": "http://localhost/api/public/api/get-worker/1" }
+      }
+    },
+    {
+      "name": "Get Worker Applications (protected)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer <TOKEN>" }
+        ],
+        "url": { "raw": "http://localhost/api/public/api/worker/applications/1" }
+      }
+    },
+    {
+      "name": "Apply Job (protected)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer <TOKEN>" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"job_post_id\": 1,\n  \"worker_id\": 1\n}"
+        },
+        "url": { "raw": "http://localhost/api/public/api/job/apply" }
+      }
+    },
+    {
+      "name": "Employer - Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"0987654321\",\n  \"password\": \"yourpassword\",\n  \"name\": \"Test Employer\"\n}"
+        },
+        "url": { "raw": "http://localhost/api/public/api/employer/register" }
+      }
+    },
+    {
+      "name": "Employer - Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"phone\": \"0987654321\",\n  \"password\": \"yourpassword\"\n}"
+        },
+        "url": { "raw": "http://localhost/api/public/api/employer/login" }
+      }
+    },
+    {
+      "name": "Employer Job Post - Store (protected)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer <TOKEN>" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"employer_id\": 1,\n  \"title\": \"Daily laborer needed\",\n  \"skills_id\": [1],\n  \"job_type\": \"contract\",\n  \"required_people\": 5\n}"
+        },
+        "url": { "raw": "http://localhost/api/public/api/employer/job-post/store" }
+      }
+    },
+    {
+      "name": "Employer Job Post - By Employer (protected)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer <TOKEN>" }
+        ],
+        "url": { "raw": "http://localhost/api/public/api/employer/job-post/by-employer/1" }
+      }
+    },
+    {
+      "name": "Employer Job Post - View (protected)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer <TOKEN>" }
+        ],
+        "url": { "raw": "http://localhost/api/public/api/employer/job-post/view/1" }
+      }
+    },
+    {
+      "name": "Employer Job Applicant - Employer Applications (protected)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer <TOKEN>" }
+        ],
+        "url": { "raw": "http://localhost/api/public/api/employer/job-applicant/employer/1/applications" }
+      }
+    },
+    {
+      "name": "Employer Job Applicant - Change Status (protected)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer <TOKEN>" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"accepted\"\n}"
+        },
+        "url": { "raw": "http://localhost/api/public/api/employer/job-applicant/application/status/1" }
+      }
+    },
+    {
+      "name": "Employer Job Applicant - By Job (protected)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer <TOKEN>" }
+        ],
+        "url": { "raw": "http://localhost/api/public/api/employer/job-applicant/job/1" }
+      }
+    }
+  ]
+}
